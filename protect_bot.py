@@ -9,9 +9,9 @@ from aiogram.filters.chat_member_updated import ChatMemberUpdatedFilter, IS_NOT_
 # Токен твоего официального бота от @BotFather
 TOKEN = "8769116606:AAGnhSkw-RAEgvCccyVV8OjhYF-3CEnhr90"
 
-# Регулярное выражение: ищет арабскую вязь, китайские/корейские иероглифы
-# Чаще всего спам-боты используют такие символы.
-SPAM_PATTERN = re.compile(r'[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF\u4e00-\u9fff\u3400-\u4dbf]', re.UNICODE)
+# Регулярное выражение: ищет арабскую вязь, китайские/корейские иероглифы, 
+# а также индийские (хинди, каннада, телугу, тамильский) и тайские символы.
+SPAM_PATTERN = re.compile(r'[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF\u4e00-\u9fff\u3400-\u4dbf\u0e00-\u0e7f\u0900-\u097f\u0980-\u09ff\u0a00-\u0a7f\u0a80-\u0aff\u0b00-\u0b7f\u0b80-\u0bff\u0c00-\u0c7f\u0c80-\u0cff\u0d00-\u0d7f\u0d80-\u0dff\u1000-\u109f\u1780-\u17ff]', re.UNICODE)
 
 bot = Bot(token=TOKEN)
 dp = Dispatcher()
@@ -20,15 +20,24 @@ def is_suspicious(user) -> bool:
     """Функция проверяет, похож ли человек на спам-бота по имени"""
     name = f"{user.first_name or ''} {user.last_name or ''}".strip()
     
-    # 1. Если имя полностью пустое (у нормальных людей так не бывает)
+    # 1. Если имя полностью пустое
     if not name:
         return True
         
-    # 2. Если в имени есть арабские или китайские символы
+    # 2. Мошенники часто ставят имена Telegram, Admin, Support
+    lower_name = name.lower()
+    if 'telegram' in lower_name or 'admin' in lower_name or 'support' in lower_name:
+        return True
+
+    # 3. Если в имени есть арабские, китайские, тайские или индийские символы
     if SPAM_PATTERN.search(name):
         return True
         
-    # 3. Если имя слишком длинное (спамеры пихают рекламу или ссылки прямо в имя)
+    # 4. Проверка на странные имена с кучей подчеркиваний (типа S_H_U_R_A_I_F_E)
+    if name.count('_') >= 3:
+        return True
+        
+    # 5. Если имя слишком длинное (часто пихают рекламу)
     if len(name) > 30:
         return True
         
