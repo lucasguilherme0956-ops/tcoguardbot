@@ -6,8 +6,8 @@ from aiogram import Bot, Dispatcher, F
 from aiogram.types import ChatJoinRequest, ChatMemberUpdated
 from aiogram.filters.chat_member_updated import ChatMemberUpdatedFilter, IS_NOT_MEMBER, MEMBER
 
-# Токен твоего официального бота от @BotFather
-TOKEN = "8769116606:AAGnhSkw-RAEgvCccyVV8OjhYF-3CEnhr90"
+# Токен твоего официального бота от @BotFather берем из переменных окружения
+TOKEN = os.environ.get("BOT_TOKEN", "")
 
 # Регулярное выражение: ищет арабскую вязь, китайские/корейские иероглифы, 
 # а также индийские (хинди, каннада, телугу, тамильский) и тайские символы.
